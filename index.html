@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Calculator</title>
+<style>
+body{margin:0;font-family:Arial;background:#0d47a1;overflow:hidden;color:#0f6}
+canvas{position:fixed;top:0;left:0;z-index:-1}
+.box{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+width:360px;background:rgba(0,0,0,.75);padding:15px;border-radius:12px;
+box-shadow:0 0 20px rgba(0,255,100,.4)}
+input,select,button{width:100%;margin:4px 0;padding:6px;
+background:#012;border:1px solid #0f6;color:#0f6}
+button{background:#0a5;color:#000;font-weight:bold}
+#out{margin-top:10px;padding:8px;background:rgba(0,255,100,.1);
+border-left:4px solid #0f6}
+</style>
+</head>
+
+<body>
+<canvas id="bg"></canvas>
+
+<div class="box">
+<h3>Area & Volume Calculator</h3>
+
+<select id="m" onchange="load()">
+<option value="a">Area</option>
+<option value="v">Volume</option>
+</select>
+
+<select id="s" onchange="ui()"></select>
+<div id="in"></div>
+
+<button onclick="calc()">Calculate</button>
+<div id="out"></div>
+</div>
+
+<script>
+const sh={a:["Square","Rectangle","Circle"],v:["Cube","Cylinder"]};
+
+let m=document.getElementById("m"),
+    s=document.getElementById("s"),
+    inp=document.getElementById("in");
+
+function load(){
+s.innerHTML="";
+sh[m.value].forEach(v=>s.add(new Option(v,v)));
+ui();
+}
+
+function ui(){
+let z=s.value;
+inp.innerHTML=
+z=="Rectangle"?"Length:<input id=x>Width:<input id=y>":
+z=="Cylinder"?"Radius:<input id=x>Height:<input id=y>":
+z=="Circle"?"Radius:<input id=x>":
+"Length:<input id=x>";
+}
+
+function val(id){return document.getElementById(id)?.value||0}
+
+function calc(){
+let x=+val("x"),y=+val("y"),z=s.value,r=0,f="";
+
+if(z=="Square")r=x*x,f="A=s²";
+if(z=="Rectangle")r=x*y,f="A=l×w";
+if(z=="Circle")r=3.14*x*x,f="A=πr²";
+if(z=="Cube")r=x*x*x,f="V=s³";
+if(z=="Cylinder")r=3.14*x*x*y,f="V=πr²h";
+
+document.getElementById("out").innerHTML=`📘 ${f}<br>🧠 ${r}`;
+}
+
+load();
+
+/* background */
+let c=document.getElementById("bg"),g=c.getContext("2d");
+function R(){c.width=innerWidth;c.height=innerHeight}
+R();
+(function draw(){
+g.clearRect(0,0,c.width,c.height);
+g.strokeStyle="rgba(0,255,100,.08)";
+for(let i=0;i<c.width;i+=40){
+g.beginPath();g.moveTo(i,0);g.lineTo(i,c.height);
+g.moveTo(0,i);g.lineTo(c.width,i);g.stroke();
+}
+g.strokeStyle="rgba(0,255,100,.3)";
+g.beginPath();
+for(let i=0;i<c.width;i++){
+g.lineTo(i,c.height/2+Math.sin(i*.01+Date.now()*.003)*50);
+}
+g.stroke();
+requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
